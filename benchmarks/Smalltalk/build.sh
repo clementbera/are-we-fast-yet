@@ -22,6 +22,36 @@ then
     headless="-headless"
   fi
   eval "$cmd" "$headless" Squeak.image build-image-squeak.st
+elif [[ "$1" == "squeak-oil" ]]
+then
+  if [[ "$(uname -s)" != "Linux" || "$(uname -m)" != "x86_64" ]]
+  then
+    ERR "Prebuilt Squeak Oil VM is only supported on Linux x86_64 (detected $(uname -s) $(uname -m))."
+    exit 1
+  fi
+  pushd "$SCRIPT_PATH"
+  BUILD_DIR="$(pwd)"
+  trap 'rm -f "$BUILD_DIR/AWFY_Squeak_Oil_Build.image" "$BUILD_DIR/AWFY_Squeak_Oil_Build.changes"' EXIT
+  rm -rf oil-vm
+  tar -xzf oil-vm-linux-x64.tar.gz
+  cmd="./oil-vm/squeak"
+  headless=(-vm-sound-null -vm-display-null -noevents)
+  if [[ ! -f "AWFY_Squeak.image" || ! -f "AWFY_Squeak.changes" ]]
+  then
+    if [[ ! -f "Squeak.image" || ! -f "Squeak.changes" ]]
+    then
+      ERR "Squeak.image/Squeak.changes or AWFY_Squeak.image/AWFY_Squeak.changes are needed but not found."
+      ERR "Please copy a Squeak.image, Squeak.changes and the corresponding *.sources file to this directory."
+      exit 1
+    fi
+    "$cmd" "${headless[@]}" Squeak.image build-image-squeak.st
+  fi
+  for script in build-image-squeak-oil.st build-image-squeak-oil-closure-no-outercontext.st; do
+    cp AWFY_Squeak.image AWFY_Squeak_Oil_Build.image
+    cp AWFY_Squeak.changes AWFY_Squeak_Oil_Build.changes
+    "$cmd" "${headless[@]}" AWFY_Squeak_Oil_Build.image "$script"
+    rm -f AWFY_Squeak_Oil_Build.image AWFY_Squeak_Oil_Build.changes
+  done
 elif [[ "$1" == "pharo" ]]
 then
   pushd "$SCRIPT_PATH"

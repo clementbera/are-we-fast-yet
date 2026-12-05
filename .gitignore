@@ -20,6 +20,10 @@ implementations/truffle
 benchmarks/Smalltalk/*.changes
 benchmarks/Smalltalk/*.image
 benchmarks/Smalltalk/*.sources
+benchmarks/Smalltalk/oil-vm/
+/LuaJIT/
+/pypy/
+/pypy.tmp/
 implementations/pharo
 implementations/pharo-ui
 implementations/pharo-vm
